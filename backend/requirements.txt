@@ -1,0 +1,55 @@
+# Web Framework & Server
+fastapi==0.110.1
+uvicorn==0.54.0
+starlette==0.37.2
+itsdangerous==2.2.0
+python-multipart==0.0.9
+fastapi-utilities==0.2.0
+
+# Database & ORM
+SQLAlchemy==1.4.52
+aiomysql==0.2.0
+psycopg2-binary==2.9.12
+aiosqlite==0.22.1
+PyMySQL==1.1.0
+pymongo==4.6.3
+
+# Security & Authentication
+PyJWT
+bcrypt>=4.0.1
+passlib[bcrypt]>=1.7.4
+cryptography
+Authlib
+
+# Data Validation & Serialization
+pydantic==2.13.4
+orjson
+python-dotenv
+python-dateutil
+
+# AI & LLM Services
+google-genai==2.31.0
+
+# Data Processing & Numerical
+pandas
+numpy
+
+# Cloud & Storage
+boto3
+
+# HTTP & Networking
+requests
+httpx
+chardet
+
+# Logging & Monitoring
+loguru
+
+# Document, Image & Media Generation
+xmltodict
+dicttoxml
+qrcode
+Pillow
+pdfkit
+docx2pdf
+ftfy
