@@ -41,10 +41,10 @@ class AuthenticationRepository(BaseRepository):
             
             # print("#################################")
             # print(jsonable_encoder(user_row))
-            if user_row and user_row.isDisabled == False:
+            if user_row and user_row.isDisabled:
                 raise UnauthorizedAccess(403,"Unauthorized Access.")
-            if user_row and user_row.isLocked == False:
-                raise UnauthorizedAccess(403,"Your Account as been Suspended.")
+            if user_row and user_row.isLocked:
+                raise UnauthorizedAccess(403,"Your Account has been Suspended.")
             
             
             
@@ -68,6 +68,10 @@ class AuthenticationRepository(BaseRepository):
                             oModel.sub == sub
                         ).first()
             if user_row:
+                if user_row.isDisabled:
+                    raise UnauthorizedAccess(403, "Unauthorized Access.")
+                if user_row.isLocked:
+                    raise UnauthorizedAccess(403, "Your Account has been Suspended.")
                 oUserAuth = UserAuth( )
                 oUserAuth.data(user_row,context)
                 return oUserAuth
@@ -82,6 +86,8 @@ class AuthenticationRepository(BaseRepository):
                     fullName=getAttr(payload,"name",""),
                     sub=  getAttr(payload,"sub",""),
                     profilePic=getAttr(payload,"picture",""),
+                    isDisabled=False,
+                    isLocked=0,
                     createdAt = now,
                     updatedAt= now
                 )
@@ -91,9 +97,10 @@ class AuthenticationRepository(BaseRepository):
                 oUserAuth = UserAuth( )
                 oUserAuth.data(result,context)
                 return oUserAuth            
-        except Exception as error:
+        except UnauthorizedAccess:
             raise
-            print(str(error))
+        except Exception:
+            self.db_session.rollback()
             raise UnauthorizedAccess(403,"Unauthorized Access.")
    
     async def get_user_by_email(self, *, email: str, context : str, userId = None):

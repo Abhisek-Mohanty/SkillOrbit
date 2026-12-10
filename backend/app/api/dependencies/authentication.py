@@ -60,7 +60,6 @@ def _get_authorization_header(
         api_key: str = Security(RWAPIKeyHeader())
         ) -> str:
     try:
-        print(api_key.split(" "))
         token_prefix, token = api_key.split(" ")
     except ValueError:
         raise UnauthorizedAccess(
@@ -95,13 +94,11 @@ async def _get_current_user(
         )
 
     try:
-        oReturn = None
-        print("#################################")
-        if hasattr(oToken,"id"):
-            oReturn = await authentication_repo.get_user_by_id(id= str(oToken.id), context="ReportIQ")
-        else:
-            oReturn = await authentication_repo.get_user_by_sub(email=oToken.sub, context="ReportIQ")
-
+        if oToken.id is None:
+            raise UnauthorizedAccess(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail=error_strings.MALFORMED_PAYLOAD
+            )
+        oReturn = await authentication_repo.get_user_by_id(id=str(oToken.id), context="ReportIQ")
         oReturn.project = "RepostIQ"
 
         print("********************************************************************************")    
@@ -119,7 +116,7 @@ async def _get_current_user(
 
 
 async def _get_current_user_optional(
-    repo: UsersRepository = Depends(get_repository(UsersRepository)),
+    repo: AuthenticationRepository = Depends(get_repository(AuthenticationRepository)),
     token: str = Depends(_get_authorization_header_retriever(required=False)),
 ) -> Optional[User]:
     try:

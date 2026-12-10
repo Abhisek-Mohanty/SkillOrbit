@@ -10,7 +10,7 @@ from app.models.schemas.jwt import JWTMeta, JWTUser
 
 JWT_SUBJECT = "access"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 1  # one week
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 1  # one day
 
 
 def create_jwt_token(
@@ -18,7 +18,10 @@ def create_jwt_token(
 ) -> str:
     to_encode = jwt_content.copy()
     expire = datetime.utcnow() + expires_delta
-    to_encode.update(JWTMeta(exp=expire, sub=JWT_SUBJECT).dict())
+    meta = JWTMeta(exp=expire, sub=JWT_SUBJECT).dict()
+    if to_encode.get("sub"):
+        meta.pop("sub", None)
+    to_encode.update(meta)
     return jwt.encode(to_encode, secret_key, algorithm=ALGORITHM)
 
 

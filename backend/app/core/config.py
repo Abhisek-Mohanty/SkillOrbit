@@ -65,7 +65,7 @@ BITLY_TARGET:str   = config("BITLY_TARGET",cast=str,default="")
 BITLY_HOST_URL:str = config("BITLY_HOST_URL",cast=str,default="")
 CLIENT_PATH:str    = config("CLIENT_PATH",cast=str,default="")
 
-DOCURLS = '/docs' if ENVIRONMENT == 'dev' else None 
+DOCURLS = '/docs' if ENVIRONMENT.lower() == 'dev' else None 
 # logging configuration
 
 LOGGING_LEVEL = logging.DEBUG if DEBUG else logging.INFO
